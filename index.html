@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ناقل - تطبيق النقل الذكي</title>
+  <style>
+    :root { --green:#007a62; --mint:#e5f6f1; --bg:#f7f9f8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:#17231f; font-family:Tahoma,Arial,sans-serif; }
+    .app { min-height:100vh; max-width:520px; margin:auto; background:var(--bg); }
+    .top { display:flex; align-items:center; gap:10px; padding:18px 16px 8px; }
+    .avatar { width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--green); }
+    .top-name { flex:1 } .top-name small { display:block;color:#777 } .bell { border:0;background:transparent;font-size:22px }
+    .map { height:190px; margin:12px 16px; border-radius:24px; overflow:hidden; background:linear-gradient(135deg,#cfe8df,#edf5f1); position:relative; }
+    .road-a,.road-b { position:absolute;background:#fff;border-radius:10px;box-shadow:0 0 0 1px #c4d5cf }
+    .road-a { width:620px;height:14px;transform:rotate(12deg);top:78px;right:-180px }
+    .road-b { width:14px;height:260px;transform:rotate(-32deg);top:-30px;right:180px }
+    .route { position:absolute;height:5px;width:330px;background:var(--green);transform:rotate(-28deg);top:92px;right:70px;border-radius:5px }
+    .pin { position:absolute;width:18px;height:18px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 8px #789 }
+    .pin-a { background:var(--green);right:70px;bottom:28px } .pin-b { background:#ed7b54;left:70px;top:34px }
+    .main { padding:8px 16px 86px } .primary { width:100%;border:0;border-radius:18px;background:var(--green);color:white;padding:16px;font-size:17px;font-weight:bold }
+    .title { font-size:18px;font-weight:bold;margin:18px 0 10px }
+    .quick { display:grid;grid-template-columns:repeat(3,1fr);gap:10px }
+    .option { border:1px solid #e1e9e6;border-radius:16px;background:white;padding:14px 4px;text-align:center }
+    .option b { display:block;color:var(--green);font-size:22px } .option span { font-size:13px }
+    .nav { position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);height:70px;background:white;border-top:1px solid #edf0ef;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center }
+    .nav button { border:0;background:white;color:#7b8581;font-family:inherit } .nav button.active { color:var(--green);font-weight:bold }
+    .modal { position:fixed;inset:0;background:#0005;display:none;align-items:flex-end;justify-content:center }
+    .modal.open { display:flex }.sheet { width:min(520px,100%);max-height:88vh;overflow:auto;background:white;border-radius:24px 24px 0 0;padding:18px 16px 26px }
+    .sheet h2 { margin:4px 0 16px } label { display:block;font-size:13px;color:#64716c;margin:10px 0 5px }
+    input,select { width:100%;border:1px solid #dfe7e4;border-radius:12px;padding:13px;background:white;font-family:inherit;font-size:15px }
+    .vehicles { display:grid;gap:8px;margin:14px 0 }.vehicle { display:flex;align-items:center;border:1px solid #e1e9e6;border-radius:14px;padding:12px;background:#fff }
+    .vehicle.selected { background:#eaf7f3;border-color:#badacf }.vehicle div { flex:1 }.vehicle b { display:block }.vehicle small { color:#777 }
+    .status { display:none;margin:8px 16px;background:white;border-radius:16px;padding:13px;align-items:center;gap:10px;box-shadow:0 4px 18px #0001 }
+    .status.show { display:flex }.status-icon { width:42px;height:42px;border-radius:50%;background:var(--mint);display:grid;place-items:center }
+    .status div:nth-child(2) { flex:1 }.status small { display:block;color:#777 }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="avatar">●</div>
+      <div class="top-name"><small>صباح الخير</small><b>أحمد</b></div>
+      <button class="bell" aria-label="الإشعارات">♢</button>
+    </header>
+    <section class="map" aria-label="خريطة حية"><div class="road-a"></div><div class="road-b"></div><div class="route"></div><div class="pin pin-a"></div><div class="pin pin-b"></div></section>
+    <section id="status" class="status"><div class="status-icon">🚕</div><div><b id="statusTitle">جاري البحث عن أقرب سائق</b><small id="statusText">قد يستغرق الأمر عدة ثوانٍ</small></div></section>
+    <main class="main" id="home">
+      <button class="primary" id="openRide">إلى أين؟</button>
+      <div class="title">خيارات سريعة</div>
+      <div class="quick">
+        <div class="option"><b>⌂</b><span>المنزل</span></div>
+        <div class="option"><b>▣</b><span>العمل</span></div>
+        <div class="option"><b>◇</b><span>التسوق</span></div>
+      </div>
+    </main>
+  </div>
+  <nav class="nav">
+    <button class="active">⌂<br>الرئيسية</button>
+    <button>▤<br>رحلاتي</button>
+    <button>●<br>حسابي</button>
+  </nav>
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <h2>طلب رحلة</h2>
+      <label>نقطة الانطلاق</label><input value="موقعي الحالي">
+      <label>الوجهة</label><input id="destination" placeholder="اكتب الوجهة">
+      <div class="title">اختر المركبة</div>
+      <div class="vehicles">
+        <div class="vehicle selected"><b>🚗</b><div><b>اقتصادي</b><small>٤ دقائق</small></div><strong>58 ج.م</strong></div>
+        <div class="vehicle"><b>🚕</b><div><b>مريح</b><small>٦ دقائق</small></div><strong>82 ج.م</strong></div>
+      </div>
+      <label>طريقة الدفع</label><select><option>نقدي</option><option>محفظة ناقل</option><option>بطاقة بنكية</option></select>
+      <button class="primary" id="confirmRide" style="margin-top:18px">تأكيد الطلب</button>
+    </div>
+  </div>
+  <script>
+    const modal=document.getElementById('modal'), status=document.getElementById('status');
+    document.getElementById('openRide').onclick=()=>modal.classList.add('open');
+    modal.onclick=e=>{ if(e.target===modal) modal.classList.remove('open'); };
+    document.getElementById('confirmRide').onclick=()=>{
+      if(!document.getElementById('destination').value.trim()) { document.getElementById('destination').focus(); return; }
+      modal.classList.remove('open'); status.classList.add('show');
+      document.getElementById('statusTitle').textContent='جاري البحث عن أقرب سائق';
+      document.getElementById('statusText').textContent='قد يستغرق الأمر عدة ثوانٍ';
+      setTimeout(()=>{ document.getElementById('statusTitle').textContent='السائق في الطريق إليك'; document.getElementById('statusText').textContent='أحمد محمد · تويوتا كورولا · 3 دقائق'; },1800);
+    };
+  </script>
+</body>
+</html>

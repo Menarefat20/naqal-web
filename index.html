@@ -79,6 +79,23 @@
     .menu { background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden; }
     .menu button { width:100%;border:0;border-bottom:1px solid #edf1ef;background:white;padding:15px;display:flex;justify-content:space-between;text-align:right;font-size:15px;color:var(--ink); }
     .menu button:last-child { border-bottom:0; }
+    .settings-group { background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;margin-bottom:12px; }
+    .settings-group h2 { font-size:14px;color:var(--muted);font-weight:normal;margin:0;padding:14px 15px 8px; }
+    .setting-row { display:flex;align-items:center;gap:12px;padding:13px 15px;border-top:1px solid #edf1ef; }
+    .setting-copy { flex:1; }
+    .setting-copy b { display:block;font-size:14px; }
+    .setting-copy small { display:block;color:var(--muted);font-size:12px;margin-top:4px; }
+    .setting-action { width:100%;border:0;border-top:1px solid #edf1ef;background:white;padding:14px 15px;display:flex;justify-content:space-between;text-align:right;font-size:14px;color:var(--ink); }
+    .switch { appearance:none;width:44px;height:26px;margin:0;border:0;border-radius:20px;background:#d7dfdc;position:relative;cursor:pointer;transition:background .2s;flex:0 0 44px; }
+    .switch::after { content:"";position:absolute;width:20px;height:20px;top:3px;right:3px;border-radius:50%;background:white;box-shadow:0 1px 3px #0002;transition:transform .2s; }
+    .switch:checked { background:var(--green); }
+    .switch:checked::after { transform:translateX(-18px); }
+    .settings-note { text-align:center;color:var(--muted);font-size:12px;padding:10px 0 0; }
+    body.dark { --bg:#111a17;--ink:#eef5f2;--muted:#a3b2ac;--line:#2c3934; }
+    body.dark .settings-group,body.dark .menu,body.dark .trip,body.dark .icon-button,body.dark .nav,body.dark .nav button { background:#1b2722;color:var(--ink); }
+    body.dark .setting-row,body.dark .menu button { border-color:#2c3934;background:#1b2722;color:var(--ink); }
+    body.dark .nav { border-color:#2c3934; }
+    body.dark .setting-row { background:transparent; }
     .toast { position:fixed;z-index:20;bottom:88px;left:50%;transform:translate(-50%,20px);width:calc(100% - 32px);max-width:488px;background:#17231f;color:white;border-radius:14px;padding:13px 15px;opacity:0;pointer-events:none;transition:.25s; }
     .toast.show { opacity:1;transform:translate(-50%,0); }
   </style>
@@ -132,9 +149,41 @@
         <button data-toast="سيتم فتح المحفظة"><span>المحفظة</span><b>›</b></button>
         <button data-toast="سيتم فتح طرق الدفع"><span>طرق الدفع</span><b>›</b></button>
         <button data-toast="سيتم فتح العناوين المحفوظة"><span>العناوين المحفوظة</span><b>›</b></button>
-        <button data-toast="سيتم فتح الإعدادات"><span>الإعدادات</span><b>›</b></button>
+        <button data-open-screen="settingsScreen"><span>الإعدادات</span><b>›</b></button>
         <button data-toast="سيتم فتح مركز المساعدة"><span>المساعدة والدعم</span><b>›</b></button>
       </div>
+    </main>
+
+    <main class="screen" id="settingsScreen">
+      <div class="page-head">
+        <button class="filter" id="settingsBack" aria-label="العودة إلى الحساب">→ رجوع</button>
+        <h1>الإعدادات</h1>
+      </div>
+      <section class="settings-group">
+        <h2>التفضيلات</h2>
+        <label class="setting-row">
+          <span class="setting-copy"><b>الوضع الليلي</b><small>تغيير مظهر التطبيق</small></span>
+          <input class="switch" type="checkbox" id="darkMode" role="switch" aria-label="الوضع الليلي">
+        </label>
+        <label class="setting-row">
+          <span class="setting-copy"><b>إشعارات الرحلات</b><small>تحديثات حالة رحلتك</small></span>
+          <input class="switch" type="checkbox" id="rideNotifications" role="switch" aria-label="إشعارات الرحلات" checked>
+        </label>
+        <label class="setting-row">
+          <span class="setting-copy"><b>العروض والخصومات</b><small>إشعارات العروض الجديدة</small></span>
+          <input class="switch" type="checkbox" id="offerNotifications" role="switch" aria-label="العروض والخصومات">
+        </label>
+        <label class="setting-row">
+          <span class="setting-copy"><b>الأصوات</b><small>أصوات التنبيه داخل التطبيق</small></span>
+          <input class="switch" type="checkbox" id="appSounds" role="switch" aria-label="الأصوات" checked>
+        </label>
+      </section>
+      <section class="settings-group">
+        <h2>الدعم والمعلومات</h2>
+        <button class="setting-action" data-toast="وصلني - الإصدار 1.1"><span>عن التطبيق</span><b>الإصدار 1.1</b></button>
+        <button class="setting-action" data-toast="للمساعدة تواصل معنا عبر support@waselni.app"><span>المساعدة والدعم</span><b>›</b></button>
+      </section>
+      <p class="settings-note">وصلني · الإصدار 1.1</p>
     </main>
   </div>
 
@@ -176,6 +225,16 @@
       };
     });
 
+    document.querySelector('[data-open-screen="settingsScreen"]').onclick=()=>{
+      document.querySelectorAll('.screen').forEach(screen=>screen.classList.remove('active'));
+      document.getElementById('settingsScreen').classList.add('active');
+      document.querySelectorAll('.nav button').forEach(item=>item.classList.toggle('active',item.dataset.screen==='accountScreen'));
+    };
+    document.getElementById('settingsBack').onclick=()=>{
+      document.querySelectorAll('.screen').forEach(screen=>screen.classList.remove('active'));
+      document.getElementById('accountScreen').classList.add('active');
+    };
+
     document.getElementById('openRide').onclick=()=>modal.classList.add('open');
     document.getElementById('closeRide').onclick=()=>modal.classList.remove('open');
     modal.onclick=e=>{if(e.target===modal)modal.classList.remove('open');};
@@ -211,6 +270,20 @@
     document.querySelectorAll('[data-toast]').forEach(button=>{
       button.onclick=()=>showToast(button.dataset.toast);
     });
+
+    const preferenceIds=['darkMode','rideNotifications','offerNotifications','appSounds'];
+    preferenceIds.forEach(id=>{
+      const control=document.getElementById(id);
+      control.checked=localStorage.getItem(`waselni.${id}`)===null
+        ? control.checked
+        : localStorage.getItem(`waselni.${id}`)==='true';
+      control.onchange=()=>{
+        localStorage.setItem(`waselni.${id}`,String(control.checked));
+        if(id==='darkMode')document.body.classList.toggle('dark',control.checked);
+        showToast('تم حفظ الإعداد');
+      };
+    });
+    document.body.classList.toggle('dark',document.getElementById('darkMode').checked);
 
     function showToast(message){
       toast.textContent=message;
